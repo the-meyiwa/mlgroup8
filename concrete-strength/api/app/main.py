@@ -11,7 +11,7 @@ from typing import Any
 
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from . import config
 from .model import ModelUnavailable, PredictionService
@@ -179,6 +179,12 @@ async def predict(request: Request):
         "model_version": service.version,
         "disclaimer": DISCLAIMER,
     }
+
+
+@app.get("/", include_in_schema=False)
+async def index():
+    """The demo form, so the service URL is usable by a human, not just curl."""
+    return FileResponse(config.index_path(), media_type="text/html")
 
 
 @app.get("/health")

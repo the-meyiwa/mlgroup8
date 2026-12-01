@@ -4,13 +4,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 
 WORKDIR /srv
 
+# Build context is concrete-strength/ (Render root directory). Everything the
+# API needs lives under api/, so one COPY is enough and nothing can go missing
+# from the image the way the old per-file COPYs did.
 COPY api/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY features.json ./features.json
 COPY api ./api
-COPY api/model/model.joblib ./api/model/model.joblib
-COPY api/model/model.meta.json ./api/model/model.meta.json
 
 ENV MODEL_PATH=/srv/api/model/model.joblib
 EXPOSE 8000
